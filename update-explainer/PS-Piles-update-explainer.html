@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Why PS Piles stayed on the old build</title>
+<style>
+  *{box-sizing:border-box} body{margin:0;background:#0f141b;color:#e8edf4;font-family:"Segoe UI",Arial,sans-serif}
+  main{width:1200px;height:700px;padding:38px 44px;background:#121821}
+  .eyebrow{color:#7fa9ff;font-size:13px;font-weight:800;letter-spacing:.11em;text-transform:uppercase}
+  h1{margin:7px 0 6px;font-size:30px;line-height:1.15} .sub{margin:0;color:#aab5c3;font-size:15px}
+  .flow{display:grid;grid-template-columns:1fr 72px 1fr 72px 1fr;align-items:stretch;margin-top:30px}
+  .card{border:1px solid #303946;border-radius:10px;background:#19212c;min-height:222px;padding:20px}
+  .card.current{border-color:#2b9160;background:#162820}.card.stale{border-color:#9a6d27;background:#2b2418}
+  .tag{display:inline-block;border:1px solid #3a4656;border-radius:5px;padding:4px 7px;color:#9eb0c6;font-size:10px;font-weight:800;letter-spacing:.08em;text-transform:uppercase}
+  .current .tag{border-color:#397b5c;color:#91dfad}.stale .tag{border-color:#7f612f;color:#efc66b}
+  h2{font-size:19px;margin:14px 0 4px}.version{font-size:28px;font-weight:850;margin:9px 0 14px;font-variant-numeric:tabular-nums}
+  .version.good{color:#87dba5}.version.old{color:#f2c66d}.meta{color:#aab5c3;font-size:12px;line-height:1.6}
+  .meta b{color:#e8edf4}.arrow{display:flex;align-items:center;justify-content:center;color:#6d7a8b;font-size:34px}
+  .broken{position:relative}.broken:after{content:"NO LIVE SYNC";position:absolute;top:135px;width:76px;text-align:center;color:#f08f8f;font-size:9px;font-weight:900;letter-spacing:.07em}
+  .root{margin-top:22px;border:1px solid #3a4656;border-radius:10px;background:#10161e;padding:15px 18px;display:flex;gap:15px;align-items:center}
+  .root .mark{width:10px;height:42px;border-radius:3px;background:#ef6d6d}.root b{display:block;font-size:15px}.root span{display:block;color:#aab5c3;font-size:13px;margin-top:3px}
+  .bottom{display:grid;grid-template-columns:1.05fr .95fr;gap:18px;margin-top:18px}.fix{border-top:1px solid #303946;padding-top:15px}
+  .fix h3{margin:0 0 9px;font-size:14px;text-transform:uppercase;letter-spacing:.06em;color:#9eb0c6}
+  .steps{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.step{background:#19212c;border:1px solid #303946;border-radius:7px;padding:10px;font-size:12px;line-height:1.35}
+  .step b{display:block;color:#7fa9ff;margin-bottom:4px}.permanent{background:#182437;border:1px solid #335078;border-radius:8px;padding:14px 16px;font-size:13px;line-height:1.5}
+  .permanent b{display:block;font-size:15px;color:#8db3ff;margin-bottom:5px}.code{font-family:Consolas,monospace;color:#c9d8ef}
+</style>
+</head>
+<body>
+<main>
+  <div class="eyebrow">PS Piles · update path</div>
+  <h1>The file changed. Tampermonkey’s stored copy did not.</h1>
+  <p class="sub">The install page is a frozen snapshot—not a live view of the workspace file.</p>
+  <section class="flow">
+    <article class="card current">
+      <span class="tag">Workspace · current</span><h2>PS Piles.user.js</h2>
+      <div class="version good">v1.9.0</div>
+      <div class="meta"><b>Updated:</b> Sep 22, 11:42 PM<br><b>Only matching disk copy found</b><br>Ready to install</div>
+    </article>
+    <div class="arrow broken">⇢</div>
+    <article class="card stale">
+      <span class="tag">Installer tab · stale snapshot</span><h2>Tampermonkey install screen</h2>
+      <div class="version old">v1.8.2</div>
+      <div class="meta"><b>Source:</b> &lt;not set&gt;<br>Opened from older content<br>Does not refresh when the disk file changes</div>
+    </article>
+    <div class="arrow">⇢</div>
+    <article class="card stale">
+      <span class="tag">Count Portal · running now</span><h2>Legacy “By Day” script</h2>
+      <div class="version old">OLD UI</div>
+      <div class="meta"><b>Found:</b> bydaytm-host<br><b>Missing:</b> pspiles-host<br>PS Piles v1.9.0 is not installed/running</div>
+    </article>
+  </section>
+  <div class="root"><div class="mark"></div><div><b>Root cause: there is no update connection.</b><span>Editing the workspace file cannot overwrite Tampermonkey’s internal copy, and the metadata currently has no hosted update source.</span></div></div>
+  <section class="bottom">
+    <div class="fix"><h3>Fix it now</h3><div class="steps">
+      <div class="step"><b>1 · Close</b>Close the v1.8.2 installer tab.</div>
+      <div class="step"><b>2 · Remove old</b>Disable the legacy By Day script in Tampermonkey.</div>
+      <div class="step"><b>3 · Install current</b>Open the workspace file and confirm v1.9.0 before installing.</div>
+    </div></div>
+    <div class="fix"><h3>Permanent distribution fix</h3><div class="permanent"><b>Give Tampermonkey one stable HTTPS source</b>Host the userscript and add <span class="code">@updateURL</span> plus <span class="code">@downloadURL</span>. Then version bumps can update everyone automatically.</div></div>
+  </section>
+</main>
+</body>
+</html>

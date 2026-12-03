@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Trend Ops Target — design demo</title>
+<style>
+  :root {
+    --bg:#12161c; --card:#1a2029; --ink:#e6eaf0; --muted:#9aa5b2;
+    --line:#2b323d; --head-bg:#232a35; --accent:#7aa5f8;
+    --good-ink:#8fd9a5; --bad-ink:#f09a9a;
+  }
+  body { margin:0; padding:24px; background:#0b0e12; font:14px/1.45 -apple-system,"Segoe UI",Roboto,sans-serif; color:var(--ink); }
+  .demo-label { color:#888; font-size:12px; margin-bottom:12px; }
+  .snapshot-card { max-width:480px; border:1px solid var(--line); border-radius:10px; background:var(--card); overflow:hidden; }
+  .snapshot-eyebrow { padding:10px 12px 0; font-size:10px; font-weight:750; letter-spacing:.06em; text-transform:uppercase; color:var(--muted); }
+  .forecast-target { padding:0 12px 8px; color:var(--muted); font-size:12px; }
+  .forecast-baseline { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:7px; padding:0 12px 9px; }
+  .forecast-baseline-item { border:1px solid var(--line); border-radius:8px; padding:7px 8px; background:var(--bg); }
+  .forecast-baseline-item span { display:block; color:var(--muted); font-size:10px; }
+  .forecast-baseline-item b { display:block; margin-top:2px; font-size:14px; font-variant-numeric:tabular-nums; }
+  .forecast-baseline-item.result { grid-column:span 2; }
+  .projection-kpis { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:6px; padding:0 12px; }
+  .projection-kpi { border:1px solid var(--line); border-radius:8px; padding:7px 8px; background:var(--bg); min-width:0; }
+  .projection-kpi span { display:block; color:var(--muted); font-size:9px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .projection-kpi b { display:block; margin-top:2px; font-size:13px; font-variant-numeric:tabular-nums; }
+  .forecast-ops { margin:0; padding:8px 9px 0; border-top:1px solid var(--line); background:var(--head-bg); }
+  .forecast-ops-head { display:flex; justify-content:space-between; gap:8px; align-items:baseline; margin-bottom:5px; }
+  .forecast-ops-head span { color:var(--muted); font-size:10px; font-weight:750; text-transform:uppercase; letter-spacing:.04em; }
+  .forecast-ops-head b { font-size:13px; }
+  .forecast-ops-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:6px; margin-bottom:8px; }
+  .forecast-ops-grid span { display:block; color:var(--muted); font-size:9px; }
+  .forecast-ops-grid b { display:block; font-size:12px; margin-top:1px; font-variant-numeric:tabular-nums; }
+  .snapshot-section-label { margin:10px 0 5px; font-size:10px; font-weight:750; color:var(--muted); text-transform:uppercase; letter-spacing:.04em; }
+  .trend-ops-pace-grid { padding:0 0 8px; }
+  .pace-note { display:block; margin-top:3px; font-size:9px; font-weight:650; font-variant-numeric:tabular-nums; }
+  .pace-note.on { color:var(--good-ink); }
+  .pace-note.behind { color:var(--bad-ink); }
+  .pace-note.pending { color:var(--muted); }
+  .trend-ops-note { margin:0; padding:0 0 10px; color:var(--muted); font-size:10px; line-height:1.35; }
+  .forecast-meta { padding:9px 12px; border-top:1px solid var(--line); color:var(--muted); font-size:11px; }
+</style>
+</head>
+<body>
+<p class="demo-label">Design preview — Ops target pacing in Trend &amp; Projection (not wired to live data)</p>
+<div class="snapshot-card forecast-card">
+  <div class="snapshot-eyebrow">Current shift count forecast</div>
+  <div class="forecast-target">FH Nights · 2026-10-18</div>
+  <div class="forecast-baseline">
+    <div class="forecast-baseline-item"><span>Previous shift EOS</span><b>9,900</b></div>
+    <div class="forecast-baseline-item"><span>Piles inherited · current SOS</span><b>10,295</b></div>
+    <div class="forecast-baseline-item"><span>Handoff gap</span><b>+395</b></div>
+    <div class="forecast-baseline-item"><span>Piles passed on · projected EOS</span><b>9,221</b></div>
+    <div class="forecast-baseline-item result"><span>Next shift expected SOS</span><b>9,940</b></div>
+  </div>
+  <div class="projection-kpis count-forecast-grid">
+    <div class="projection-kpi"><span>SOS · actual</span><b>10,295</b></div>
+    <div class="projection-kpi"><span>2nd · actual</span><b>9,855</b></div>
+    <div class="projection-kpi"><span>3rd · predicted</span><b>9,205</b></div>
+    <div class="projection-kpi"><span>EOS · predicted</span><b>9,221</b></div>
+  </div>
+  <div class="forecast-ops trend-ops-target">
+    <div class="forecast-ops-head"><span>Ops target · Current EOS</span><b>9,000</b></div>
+    <div class="forecast-ops-grid">
+      <div><span>SOS anchor</span><b>10,295</b></div>
+      <div><span>Next count pace</span><b>9,432</b></div>
+      <div><span>Projected vs target</span><b class="pace-note behind">221 over</b></div>
+    </div>
+    <div class="snapshot-section-label">Count pace from SOS</div>
+    <div class="projection-kpis trend-ops-pace-grid">
+      <div class="projection-kpi"><span>SOS · pace</span><b>10,295</b><span class="pace-note on">10,295 actual · On pace</span></div>
+      <div class="projection-kpi"><span>2nd · pace</span><b>9,863</b><span class="pace-note on">9,855 actual · On pace</span></div>
+      <div class="projection-kpi"><span>3rd · pace</span><b>9,432</b><span class="pace-note pending">~9,205 pred · Awaiting count</span></div>
+      <div class="projection-kpi"><span>EOS · pace</span><b>9,000</b><span class="pace-note pending">~9,221 pred · +221 vs pace</span></div>
+    </div>
+    <p class="trend-ops-note">Straight-line pace from the first count to hit 9,000 by current EOS.</p>
+  </div>
+  <div class="forecast-meta">FH Days · 2026-10-19 next SOS · 12 matched historical shift pairs · remaining counts update as actual counts arrive</div>
+</div>
+</body>
+</html>

@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DNM + Permission Lost — SITE1</title>
+<link rel="stylesheet" href="/dnm-sorter/dnm-sorter.css">
+<script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
+</head>
+<body>
+<div id="dnmApp" class="dnm-native">
+  <div class="topbar">
+    <div>
+      <h1>DNM + Permission Lost</h1>
+      <p class="sub">Drop your daily exports, pick your team, and review who needs attention — DNM hours or PL inactivity.</p>
+    </div>
+    <div class="topbar-aside">
+      <a class="toplink" href="/fhnsquality.html#dnm">← Quality Dashboard</a>
+      <span class="credit">made by Jonathan Roa.</span>
+    </div>
+  </div>
+
+  <div class="tile-row">
+    <details class="panel" id="quick-start">
+      <summary>Quick start for AMs</summary>
+      <div class="body">
+        <ol>
+          <li><strong>DNM:</strong> drop any period file — e.g. <em>Do Not Move Report … P1/P3.xlsx</em> or <em>DNM 07.06.xlsx</em>. Multiple periods merge; lowest Hours til PL3 wins per AA.</li>
+          <li><strong>PL:</strong> drop all bucket exports together — e.g. <em>PL 07.06.xlsx</em>, <em>60 T0 89 Days …</em>, <em>90 To 180 days …</em>, <em>Permission Lost …</em>. Merged by login; highest Days Since Last Activity wins.</li>
+          <li>Pick your <strong>Manager</strong> to see only your team.</li>
+          <li>Switch tabs — <strong>Do Not Move</strong> for hours til PL3, <strong>Permission Lost</strong> for days inactive.</li>
+          <li>Use preset buttons above the table, then <strong>Copy</strong> or <strong>Download filtered</strong>. <strong>Download full list</strong> includes every column from the export.</li>
+        </ol>
+      </div>
+    </details>
+
+    <details class="panel" id="settings">
+      <summary>Settings — thresholds &amp; default manager</summary>
+      <div class="body">
+        <div class="grid">
+          <label>Risk threshold (hrs til PL3)
+            <input type="number" id="set-risk" min="0" step="0.5" value="4">
+          </label>
+          <label>Warning threshold (hrs til PL3)
+            <input type="number" id="set-warn" min="0" step="0.5" value="8">
+          </label>
+          <label>Default manager
+            <select id="set-manager"><option value="">None — show everyone</option></select>
+          </label>
+        </div>
+        <div class="row-actions">
+          <button type="button" id="save-settings">Save settings</button>
+          <span style="font-size:12px;color:var(--muted)" id="settings-note"></span>
+        </div>
+      </div>
+    </details>
+  </div>
+
+  <div class="upload-row">
+    <div class="upload-card" id="drop-dnm" role="button" tabindex="0">
+      <strong>Do Not Move (DNM)</strong>
+      <span>Do Not Move Report (P1/P2/P3) or DNM *.xlsx — drop all periods together</span>
+      <span class="file-tag" id="tag-dnm" hidden></span>
+      <input type="file" id="file-dnm" accept=".xlsx,.xls" multiple>
+    </div>
+    <div class="upload-card" id="drop-pl" role="button" tabindex="0">
+      <strong>Permission Lost (PL)</strong>
+      <span>PL *.xlsx, Permission Lost buckets (60–89, 90–180 days) — drop all together</span>
+      <span class="file-tag" id="tag-pl" hidden></span>
+      <input type="file" id="file-pl" accept=".xlsx,.xls" multiple>
+    </div>
+  </div>
+
+  <div class="action-bar">
+    <div class="status" id="status">Drop DNM and/or PL files to get started.</div>
+    <div class="action-btns">
+      <button type="button" id="copy" disabled>Copy table</button>
+      <button type="button" id="print" disabled>Print</button>
+      <button type="button" id="download" class="primary" disabled>Download filtered</button>
+      <button type="button" id="download-all" disabled>Download full list</button>
+      <button type="button" id="clear" disabled>Clear</button>
+    </div>
+  </div>
+
+  <div class="view-tabs" id="view-tabs">
+    <button type="button" id="tab-dnm" disabled>Do Not Move <span class="count" id="count-dnm">0</span></button>
+    <button type="button" id="tab-pl" disabled>Permission Lost <span class="count" id="count-pl">0</span></button>
+  </div>
+
+  <section class="card" id="results">
+    <div class="am-bar" id="am-bar">
+      <div class="am-bar-top">
+        <label class="am-field am-manager">My team
+          <select id="f-manager"><option value="">All managers</option></select>
+        </label>
+        <label class="am-field am-search">Search login
+          <input type="text" id="f-login" placeholder="Filter by login">
+        </label>
+        <details class="am-more" id="advanced-filters">
+          <summary>More filters</summary>
+          <div class="grid">
+            <label>Area
+              <select id="f-area"><option value="">All areas</option></select>
+            </label>
+            <label>Shift
+              <select id="f-shift"><option value="">All shifts</option></select>
+            </label>
+            <label class="filter-dnm-only">Path
+              <select id="f-path"><option value="">All paths</option></select>
+            </label>
+            <label class="filter-dnm-only">DNM Status
+              <select id="f-status"><option value="">All statuses</option></select>
+            </label>
+            <label class="filter-dnm-only">Staffed
+              <select id="f-staffed">
+                <option value="">All</option>
+                <option value="yes">Yes</option>
+                <option value="no">No</option>
+              </select>
+            </label>
+            <label class="filter-dnm-only">Compliance
+              <select id="f-dnm-compliance">
+                <option value="">All</option>
+                <option value="compliant">Compliant</option>
+                <option value="noncompliant">Non-compliant</option>
+              </select>
+            </label>
+            <label class="filter-dnm-only">Max hours til PL3
+              <input type="number" id="f-hours-max" min="0" step="0.5" placeholder="No limit">
+            </label>
+            <label class="filter-pl-only">Min days inactive
+              <input type="number" id="f-days-min" min="0" step="1" placeholder="None">
+            </label>
+            <label class="filter-pl-only">Max days inactive
+              <input type="number" id="f-days-max" min="0" step="1" placeholder="None">
+            </label>
+            <label class="filter-pl-only">Compliance
+              <select id="f-pl-compliance">
+                <option value="">All</option>
+                <option value="compliant">Compliant (≤ 30d)</option>
+                <option value="noncompliant">Non-compliant (&gt; 30d)</option>
+                <option value="critical">Critical (&gt; 60d)</option>
+              </select>
+            </label>
+            <label class="filter-pl-only">PL Status
+              <select id="f-pl-status"><option value="">All statuses</option></select>
+            </label>
+          </div>
+        </details>
+        <button type="button" class="am-reset" id="reset-view-filters">Reset</button>
+      </div>
+
+      <div class="am-actions view-dnm-only" id="preset-row-dnm">
+        <button type="button" id="preset-risk" class="active">At risk</button>
+        <button type="button" id="preset-warn">Warning</button>
+        <button type="button" id="preset-unstaffed">Not staffed</button>
+        <button type="button" id="preset-all">Show all</button>
+        <div class="chips">
+          <span class="chip bad" id="chip-risk" hidden></span>
+          <span class="chip warn" id="chip-warn" hidden></span>
+          <span class="chip good" id="chip-ok" hidden></span>
+        </div>
+      </div>
+
+      <div class="am-actions view-pl-only" id="preset-row-pl">
+        <button type="button" id="preset-pl-inactive" class="active">Non-compliant</button>
+        <button type="button" id="preset-pl-high">Critical</button>
+        <button type="button" id="preset-pl-compliant">Compliant</button>
+        <button type="button" id="preset-pl-all">Show all</button>
+        <span style="color:var(--line)">|</span>
+        <button type="button" id="sort-days-desc" class="active">Longest ↓</button>
+        <button type="button" id="sort-days-asc">Shortest ↑</button>
+        <span style="color:var(--line)">|</span>
+        <button type="button" id="pl-col-toggle" class="active" title="Days Since Last Activity is column 2">Days up front</button>
+        <div class="chips">
+          <span class="chip bad" id="chip-pl-bad" hidden></span>
+          <span class="chip warn" id="chip-pl-warn" hidden></span>
+          <span class="chip good" id="chip-pl-ok" hidden></span>
+        </div>
+      </div>
+    </div>
+
+    <div class="legend dnm-legend view-dnm-only">
+      <span><i class="swatch bad"></i> At risk (≤ <span id="leg-risk">4</span>h til PL3)</span>
+      <span><i class="swatch warn"></i> Warning (≤ <span id="leg-warn">8</span>h)</span>
+      <span><i class="swatch good"></i> OK</span>
+    </div>
+    <div class="legend dnm-legend view-pl-only">
+      <span><i class="swatch bad"></i> Critical (&gt; <span id="leg-pl-bad">60</span>d inactive)</span>
+      <span><i class="swatch warn"></i> Non-compliant (&gt; <span id="leg-pl-warn">30</span>d)</span>
+      <span><i class="swatch good"></i> Compliant (≤ 30d)</span>
+    </div>
+
+    <div class="tablewrap">
+      <table class="data" id="table">
+        <thead></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <div class="meta" id="meta"></div>
+  </section>
+</div>
+<script src="/dnm-sorter/dnm-sorter.js"></script>
+</body>
+</html>
